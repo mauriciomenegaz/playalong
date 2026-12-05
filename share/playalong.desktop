@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Play Along
+Comment=Make play-along MP3s of a score at several tempos and copy them to your phone
+Comment[pt]=Crie MP3s de acompanhamento de uma partitura em vários andamentos e copie para o celular
+Comment[da]=Lav medspils-MP3'er af et partitur i flere tempoer, og kopier dem til telefonen
+Exec=playalong %f
+Icon=playalong
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+MimeType=application/x-musescore;application/vnd.recordare.musicxml+xml;application/vnd.recordare.musicxml;
+StartupWMClass=playalong
