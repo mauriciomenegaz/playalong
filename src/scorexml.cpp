@@ -301,15 +301,15 @@ QString addClickPart(QDomDocument &document, bool clicks) {
             measure.appendChild(attributes);
         }
         if (first) {
-            // Forte: clear over a duet without drowning it.
+            // Mezzo-piano: forte drowned the duet.
             QDomElement direction = document.createElement("direction");
             QDomElement type = document.createElement("direction-type");
             QDomElement dynamics = document.createElement("dynamics");
-            dynamics.appendChild(document.createElement("f"));
+            dynamics.appendChild(document.createElement("mp"));
             type.appendChild(dynamics);
             direction.appendChild(type);
             QDomElement sound = document.createElement("sound");
-            sound.setAttribute("dynamics", "100");
+            sound.setAttribute("dynamics", "50");
             direction.appendChild(sound);
             measure.appendChild(direction);
         }

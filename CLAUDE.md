@@ -32,9 +32,10 @@ from slow to full tempo.
 - A score with no tempo plays at 120 in MuseScore.
 - MuseScore's export has no count-in or metronome. An added unpitched part
   with `midi-unpitched` 77/78 on channel 10 (GM high and low wood block,
-  1-based in MusicXML) plays fine; it needs a `f` dynamic in its first bar to
-  be heard over a duet, and that dynamic must sit in the count-in bar, or the
-  count-in clicks come out at the default, much quieter.
+  1-based in MusicXML) plays fine. Its level is a dynamic in its first bar
+  (`mp`, `<sound dynamics="50">`; the user found `f` at 100 too loud), and
+  that dynamic must sit in the count-in bar, or the count-in clicks come out
+  at the default level instead.
 - The serenade's tempo marks are only in the clarinet part, so dropping the
   clarinet used to drop the tempo (played at 120). Tempo marks of dropped
   parts are now copied into the first kept part.
