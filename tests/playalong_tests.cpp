@@ -710,6 +710,20 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!popup->property("visible").toBool());
 
+        // N edits the song's folder; a score opened afterwards still names it.
+        auto *songField = item(window->contentItem(), "songField");
+        QTest::keyClick(window, Qt::Key_N);
+        QVERIFY(songField->hasActiveFocus());
+        QTest::keyClick(window, Qt::Key_X);
+        QCOMPARE(backend.songFolder(), QString("Test Duetx"));
+        QTest::keyClick(window, Qt::Key_Return);
+        QVERIFY(!songField->hasActiveFocus());
+        QByteArray other = duet;
+        write(dir.filePath("other.musicxml"), other.replace("Test Duet", "Other Song"));
+        emit picker.openSelected(QUrl::fromLocalFile(dir.filePath("other.musicxml")));
+        QTRY_COMPARE(backend.songFolder(), QString("Other Song"));
+        QCOMPARE(songField->property("text").toString(), QString("Other Song"));
+
         auto *help = window->findChild<QObject *>("help");
         QTest::keyClick(window, '?');
         QTRY_VERIFY(help->property("opened").toBool());

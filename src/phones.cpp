@@ -6,6 +6,15 @@
 
 #include "tools.h"
 
+namespace {
+
+// gio, with its messages in English (see Tools::gioEnvironment).
+QProcess *gio(QObject *context, const QString &program, const QStringList &arguments, Tools::Done done) {
+    return Tools::run(context, program, arguments, done, Tools::gioEnvironment());
+}
+
+} // namespace
+
 Phones::Phones(const QString &gio, QObject *parent) : QObject(parent), m_gio(gio) {}
 
 Phones::~Phones() {
@@ -47,7 +56,7 @@ void Phones::refresh() {
         return;
     }
     m_refreshing = true;
-    Tools::run(this, m_gio, {"mount", "-li"}, [this](bool, const QString &out, const QString &) {
+    gio(this, m_gio, {"mount", "-li"}, [this](bool, const QString &out, const QString &) {
         m_refreshing = false;
         const QList<Device> found = parse(out);
         bool same = found.size() == m_devices.size();
@@ -130,7 +139,7 @@ void Phones::mount(const QString &uri, std::function<void(const QString &error)>
         done(QString());
         return;
     }
-    Tools::run(this, m_gio, {"mount", root(uri)}, [done](bool ok, const QString &, const QString &err) {
+    gio(this, m_gio, {"mount", root(uri)}, [done](bool ok, const QString &, const QString &err) {
         // Mounting what is already mounted is the usual case, not an error.
         if (ok || err.contains("already mounted", Qt::CaseInsensitive))
             done(QString());
@@ -149,7 +158,7 @@ void Phones::list(const QString &uri, std::function<void(const QStringList &, co
             done({}, error);
             return;
         }
-        Tools::run(this, m_gio, {"list", "-l", uri}, [done](bool ok, const QString &out, const QString &err) {
+        gio(this, m_gio, {"list", "-l", uri}, [done](bool ok, const QString &out, const QString &err) {
             if (!ok) {
                 done({}, Tools::tail(err));
                 return;
@@ -168,7 +177,7 @@ void Phones::list(const QString &uri, std::function<void(const QStringList &, co
 }
 
 void Phones::makeFolder(const QString &uri, std::function<void(const QString &)> done) {
-    Tools::run(this, m_gio, {"mkdir", uri}, [done](bool ok, const QString &, const QString &err) {
+    gio(this, m_gio, {"mkdir", uri}, [done](bool ok, const QString &, const QString &err) {
         done(ok ? QString() : Tools::tail(err));
     });
 }
@@ -179,7 +188,7 @@ void Phones::ensureFolder(const QString &uri, std::function<void(const QString &
             done(error);
             return;
         }
-        Tools::run(this, m_gio, {"mkdir", uri}, [done](bool ok, const QString &, const QString &err) {
+        gio(this, m_gio, {"mkdir", uri}, [done](bool ok, const QString &, const QString &err) {
             done(ok || err.contains("exists", Qt::CaseInsensitive) ? QString() : Tools::tail(err));
         });
     });
@@ -196,7 +205,7 @@ void Phones::copy(const QString &file, const QString &folderUri, std::function<v
             done(error);
             return;
         }
-        Tools::run(this, m_gio, {"copy", file, target}, [done](bool ok, const QString &, const QString &err) {
+        gio(this, m_gio, {"copy", file, target}, [done](bool ok, const QString &, const QString &err) {
             done(ok ? QString() : Tools::tail(err));
         });
     });

@@ -18,6 +18,11 @@ QString findMuseScore();
 // gio on the PATH, or empty.
 QString findGio();
 
+// The environment for gio: its messages in English, which the app matches
+// ("already mounted"), with the user's character set kept so folder names
+// with accents list as they are.
+QProcessEnvironment gioEnvironment();
+
 using Done = std::function<void(bool ok, const QString &out, const QString &err)>;
 
 // Runs a program without blocking, and calls done once it has finished, with

@@ -237,8 +237,6 @@ ApplicationWindow {
                     enabled: !backend.running
                     Material.roundedScale: theme.radius
                     onTextEdited: backend.setSongFolder(text)
-                    // The field shows the name as it will be used.
-                    onEditingFinished: text = backend.songFolder
                     Keys.onReturnPressed: win.contentItem.forceActiveFocus()
                     Keys.onEscapePressed: win.contentItem.forceActiveFocus()
                 }

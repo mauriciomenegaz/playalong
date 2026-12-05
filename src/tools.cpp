@@ -36,6 +36,20 @@ QString Tools::findGio() {
     return QStandardPaths::findExecutable("gio");
 }
 
+QProcessEnvironment Tools::gioEnvironment() {
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    // LC_ALL overrides every other category, so its value moves to the
+    // character set alone.
+    if (environment.contains("LC_ALL")) {
+        if (!environment.contains("LC_CTYPE"))
+            environment.insert("LC_CTYPE", environment.value("LC_ALL"));
+        environment.remove("LC_ALL");
+    }
+    environment.remove("LANGUAGE");
+    environment.insert("LC_MESSAGES", "C");
+    return environment;
+}
+
 QProcess *Tools::run(QObject *context, const QString &program, const QStringList &arguments, Done done,
                      const QProcessEnvironment &environment) {
     auto *process = new QProcess(context);
