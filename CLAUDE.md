@@ -50,5 +50,10 @@ Follow the omarchy-make-app skill. `bin/build`, `bin/test` (offscreen; the
 tests fake MuseScore and gio with shell scripts), `qmllint` on changed QML,
 `omarchy agent look app -- ./build/playalong <score>` to see the window, and
 `cmake --install build --prefix ~/.local` to update the launcher entry.
+After changing `share/playalong.svg`, install, then run `omarchy-theme-set-icons`:
+it bumps `~/.local/state/omarchy/current/icons.revision`, which makes the shell
+reload icons under `~/.local/share/icons` (it otherwise keeps the old image in
+memory). Check the SVG with Qt, not only rsvg, since the launcher draws it with
+QtSvg.
 Translations: `src/i18n/en.json` lists every string; `pt.json` and `da.json`
 translate them all.
