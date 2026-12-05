@@ -39,8 +39,8 @@ from slow to full tempo.
   clarinet used to drop the tempo (played at 120). Tempo marks of dropped
   parts are now copied into the first kept part.
 - Check timing changes on a real render: at 50% the serenade (3/4, 66 BPM)
-  clicks every 1.82 s and the count-in adds one bar, 5.45 s. Two MuseScore
-  AppImage renders at once fail silently; run them one after another.
+  clicks every 1.82 s and the count-in adds one bar, 5.45 s. Compare renders
+  that differ in one option only (`--click` against `--click --count-in`).
 - Going .mscz → MusicXML → MP3 gives the same length as .mscz → MP3 on the
   user's scores, so the round trip loses nothing that matters for playback.
 - The phone (motorola edge 50 neo) appears as an MTP volume in `gio mount -li`;
