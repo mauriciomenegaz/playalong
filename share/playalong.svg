@@ -1,3 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#FFD60A"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Play Along</title>
+  <desc>A piano keyboard seen from the front with a clarinet lying across it, in Tokyo Night colors: a dark keyboard with a blue fascia, pale white keys and dark black keys, and a lilac clarinet with pale keys and a dark mouthpiece, each piece with a hard shadow.</desc>
+  <defs>
+    <linearGradient id="fascia" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7aa2f7"/>
+      <stop offset="1" stop-color="#7dcfff"/>
+    </linearGradient>
+    <!-- The clarinet's outline, standing upright: mouthpiece, barrel, body and bell. -->
+    <g id="clarinet-outline">
+      <path d="M-9 -214H9L16 -168H-16Z"/>
+      <rect x="-20" y="-172" width="40" height="40" rx="9"/>
+      <rect x="-17" y="-140" width="34" height="296" rx="6"/>
+      <path d="M-17 146H17Q22 186 46 212H-46Q-22 186 -17 146Z"/>
+    </g>
+  </defs>
+  <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+    <!-- The keyboard; one hard shadow, as Hype's slides. -->
+    <rect x="64" y="210" width="384" height="198" rx="20" fill="#0e0f17" transform="translate(0 8)"/>
+    <rect x="64" y="210" width="384" height="198" rx="20" fill="#1a1b26" stroke="#3b4261" stroke-width="3"/>
+    <rect x="76" y="222" width="360" height="40" rx="12" fill="url(#fascia)"/>
+    <g fill="#c0caf5">
+      <rect x="88.0" y="276" width="44.6" height="110" rx="8"/>
+      <rect x="136.6" y="276" width="44.6" height="110" rx="8"/>
+      <rect x="185.1" y="276" width="44.6" height="110" rx="8"/>
+      <rect x="233.7" y="276" width="44.6" height="110" rx="8"/>
+      <rect x="282.3" y="276" width="44.6" height="110" rx="8"/>
+      <rect x="330.9" y="276" width="44.6" height="110" rx="8"/>
+      <rect x="379.4" y="276" width="44.6" height="110" rx="8"/>
+    </g>
+    <g fill="#1a1b26">
+      <rect x="119.6" y="276" width="30" height="66" rx="6"/>
+      <rect x="168.1" y="276" width="30" height="66" rx="6"/>
+      <rect x="265.3" y="276" width="30" height="66" rx="6"/>
+      <rect x="313.9" y="276" width="30" height="66" rx="6"/>
+      <rect x="362.4" y="276" width="30" height="66" rx="6"/>
+    </g>
+
+    <!-- The clarinet, lying across: its shadow drops straight down, then the instrument. -->
+    <g transform="translate(0 10)">
+      <use href="#clarinet-outline" fill="#0e0f17" transform="translate(262 236) rotate(-38)"/>
+    </g>
+    <g transform="translate(262 236) rotate(-38)">
+      <use href="#clarinet-outline" fill="#bb9af7"/>
+      <path d="M-9 -214H9L16 -168H-16Z" fill="#1a1b26" stroke="#3b4261" stroke-width="3"/>
+      <rect x="-20" y="-172" width="40" height="12" rx="4" fill="#c0caf5"/>
+      <rect x="-21" y="2" width="42" height="12" rx="4" fill="#c0caf5"/>
+      <rect x="-20" y="140" width="40" height="10" rx="4" fill="#c0caf5"/>
+      <g fill="#1a1b26">
+        <circle cx="0" cy="-100" r="7"/>
+        <circle cx="0" cy="-68" r="7"/>
+        <circle cx="0" cy="-36" r="7"/>
+        <circle cx="0" cy="44" r="7"/>
+        <circle cx="0" cy="76" r="7"/>
+        <circle cx="0" cy="108" r="7"/>
+      </g>
+      <g fill="#c0caf5">
+        <rect x="9" y="-122" width="6" height="40" rx="3"/>
+        <rect x="-15" y="-58" width="6" height="36" rx="3"/>
+        <rect x="9" y="58" width="6" height="40" rx="3"/>
+      </g>
+    </g>
+  </g>
 </svg>
