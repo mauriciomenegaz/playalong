@@ -1,4 +1,5 @@
 #include <QDir>
+#include <QDomDocument>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -196,6 +197,58 @@ const QByteArray duet = R"(<?xml version="1.0" encoding="UTF-8"?>
 </score-partwise>
 )";
 
+// A 3/4 tune with a pickup, a change to 6/8, and a repeat back to the start.
+const QByteArray waltz = R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Flute</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="0" implicit="yes">
+      <attributes><divisions>2</divisions><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+      <sound tempo="120"/>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type></note>
+    </measure>
+    <measure number="1">
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>half</type></note>
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><chord/><pitch><step>G</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+    </measure>
+    <measure number="2">
+      <attributes><time><beats>6</beats><beat-type>8</beat-type></time></attributes>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><type>half</type><dot/></note>
+      <barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>
+    </measure>
+  </part>
+</score-partwise>
+)";
+
+// The measures of a part, by its id.
+QList<QDomElement> measuresOf(const QByteArray &xml, const QString &id) {
+    QDomDocument document;
+    document.setContent(xml);
+    QList<QDomElement> measures;
+    for (QDomElement part = document.documentElement().firstChildElement("part"); !part.isNull();
+         part = part.nextSiblingElement("part")) {
+        if (part.attribute("id") != id)
+            continue;
+        for (QDomElement m = part.firstChildElement("measure"); !m.isNull(); m = m.nextSiblingElement("measure"))
+            measures << m;
+    }
+    return measures;
+}
+
+// A measure's notes as "H2 L2 R1": high or low click, or rest, and duration.
+QString beatsOf(const QDomElement &measure) {
+    QStringList beats;
+    for (QDomElement note = measure.firstChildElement("note"); !note.isNull(); note = note.nextSiblingElement("note")) {
+        const QString duration = note.firstChildElement("duration").text();
+        if (!note.firstChildElement("rest").isNull())
+            beats << "R" + duration;
+        else
+            beats << (note.firstChildElement("instrument").attribute("id").endsWith("-I1") ? "H" : "L") + duration;
+    }
+    return beats.join(' ');
+}
+
 const QString mountList = QStringLiteral(
     "Drive(0): SKHynix_HFS256GEJ9X113N\n"
     "  Type: GProxyDrive (GProxyVolumeMonitorUDisks2)\n"
@@ -328,6 +381,89 @@ private slots:
         const QByteArray slow = ScoreXml::rewrite(plain, {"P1"}, 0.5, &error);
         QVERIFY(slow.contains("<sound tempo=\"60\"/>"));
         QCOMPARE(ScoreXml::read(slow, &error).tempo, 60.0);
+    }
+
+    void rewriteKeepsTheTempoOfAPartThatGoes() {
+        // The duet's tempo marks are all in the clarinet's part.
+        QString error;
+        const QByteArray piano = ScoreXml::rewrite(duet, {"P2"}, 0.5, &error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        const QList<QDomElement> measures = measuresOf(piano, "P2");
+        QCOMPARE(measures.size(), 2);
+        QCOMPARE(measures[0].elementsByTagName("sound").at(0).toElement().attribute("tempo"), QString("50"));
+        QCOMPARE(measures[1].elementsByTagName("sound").at(0).toElement().attribute("tempo"), QString("45"));
+        QCOMPARE(ScoreXml::read(piano, &error).tempo, 50.0);
+    }
+
+    void rewriteAddsAClickOnEveryBeat() {
+        QString error;
+        ScoreXml::Extras extras;
+        extras.click = true;
+        const QByteArray clicked = ScoreXml::rewrite(waltz, {"P1"}, 1, &error, extras);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(ScoreXml::read(clicked, &error).parts.size(), 2);
+        const QList<QDomElement> measures = measuresOf(clicked, "PLAYALONG-CLICK");
+        QCOMPARE(measures.size(), 3);
+        // The pickup's one beat is the bar's last, so it isn't accented.
+        QCOMPARE(beatsOf(measures[0]), QString("L2"));
+        QCOMPARE(measures[0].attribute("implicit"), QString("yes"));
+        // A chord doesn't make the bar longer.
+        QCOMPARE(beatsOf(measures[1]), QString("H2 L2 L2"));
+        // 6/8 in dotted quarters, and the repeat comes along.
+        QCOMPARE(beatsOf(measures[2]), QString("H3 L3"));
+        QCOMPARE(measures[2].firstChildElement("attributes").firstChildElement("time").firstChildElement("beats").text(), QString("6"));
+        QCOMPARE(measures[2].firstChildElement("barline").firstChildElement("repeat").attribute("direction"), QString("backward"));
+        // A score's own part ids are never taken.
+        QByteArray taken = waltz;
+        taken.replace("\"P1\"", "\"PLAYALONG-CLICK\"");
+        const QByteArray again = ScoreXml::rewrite(taken, {"PLAYALONG-CLICK"}, 1, &error, extras);
+        QCOMPARE(measuresOf(again, "PLAYALONG-CLICK2").size(), 3);
+    }
+
+    void rewriteAddsACountIn() {
+        QString error;
+        ScoreXml::Extras extras;
+        extras.countIn = true;
+        const QByteArray counted = ScoreXml::rewrite(duet, {"P1", "P2"}, 0.5, &error, extras);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+
+        // A bar of rests in each part, in front of the music.
+        const QList<QDomElement> clarinet = measuresOf(counted, "P1");
+        QCOMPARE(clarinet.size(), 3);
+        QCOMPARE(clarinet[0].attribute("number"), QString("0"));
+        QCOMPARE(beatsOf(clarinet[0]), QString("R4"));
+        // It takes the first bar's attributes and its tempo, so it isn't
+        // played at MuseScore's default.
+        QVERIFY(!clarinet[0].firstChildElement("attributes").isNull());
+        QVERIFY(clarinet[1].firstChildElement("attributes").isNull());
+        QCOMPARE(clarinet[0].elementsByTagName("sound").at(0).toElement().attribute("tempo"), QString("50"));
+        QCOMPARE(beatsOf(measuresOf(counted, "P2")[0]), QString("R4"));
+
+        // Clicks in the count-in only, without the metronome.
+        const QList<QDomElement> clicks = measuresOf(counted, "PLAYALONG-CLICK");
+        QCOMPARE(clicks.size(), 3);
+        QCOMPARE(beatsOf(clicks[0]), QString("H1 L1 L1 L1"));
+        QCOMPARE(beatsOf(clicks[1]), QString("R4"));
+        QCOMPARE(beatsOf(clicks[2]), QString("R4"));
+    }
+
+    void countInIsntRepeated() {
+        QString error;
+        ScoreXml::Extras extras;
+        extras.countIn = true;
+        extras.click = true;
+        const QByteArray counted = ScoreXml::rewrite(waltz, {"P1"}, 1, &error, extras);
+        const QList<QDomElement> flute = measuresOf(counted, "P1");
+        QCOMPARE(flute.size(), 4);
+        // The repeat went back to the start, which is now the count-in, so
+        // the old first bar starts the repeat.
+        QCOMPARE(flute[1].firstChildElement("barline").firstChildElement("repeat").attribute("direction"), QString("forward"));
+        QVERIFY(flute[0].firstChildElement("barline").isNull());
+        // A whole 3/4 bar of clicks, then the pickup.
+        const QList<QDomElement> clicks = measuresOf(counted, "PLAYALONG-CLICK");
+        QCOMPARE(beatsOf(clicks[0]), QString("H2 L2 L2"));
+        QCOMPARE(beatsOf(clicks[1]), QString("L2"));
+        QCOMPARE(clicks[1].firstChildElement("barline").firstChildElement("repeat").attribute("direction"), QString("forward"));
     }
 
     void temposAreParsed() {
@@ -687,6 +823,22 @@ private slots:
         auto *hint = item(window->contentItem(), "tempoHint");
         QCOMPARE(hint->property("text").toString(), QString("3 MP3s, at 50 · 75 · 100 BPM."));
 
+        // The count-in is on to begin with; C and M switch it and the click.
+        auto *countIn = item(window->contentItem(), "countIn");
+        auto *click = item(window->contentItem(), "click");
+        QVERIFY(backend.countIn());
+        QVERIFY(countIn->property("checked").toBool());
+        QTest::keyClick(window, Qt::Key_C);
+        QVERIFY(!backend.countIn());
+        QVERIFY(!countIn->property("checked").toBool());
+        QTest::keyClick(window, Qt::Key_C);
+        QVERIFY(backend.countIn());
+        QVERIFY(!backend.click());
+        QTest::keyClick(window, Qt::Key_M);
+        QVERIFY(backend.click());
+        QVERIFY(click->property("checked").toBool());
+        QCOMPARE(QSettings().value("click").toBool(), true);
+
         auto *start = item(window->contentItem(), "startButton");
         QCOMPARE(start->property("text").toString(), QString("Create 3 MP3s"));
         QTRY_VERIFY(backend.canStart());
@@ -696,8 +848,14 @@ private slots:
         QCOMPARE(backend.message(), QString("3 MP3s copied to Test Phone › Internal storage › Music › Test Duet."));
         const QString song = dir.filePath("phone/Internal storage/Music/Test Duet/");
         for (const char *tempo : {"050", "075", "100"})
-            QVERIFY2(QFile::exists(song + "Test Duet (Clarinet in B♭) - " + tempo + "%.mp3"), tempo);
-        QVERIFY(QFile::exists(m_music.filePath("Play Along/Test Duet/Test Duet (Clarinet in B♭) - 075%.mp3")));
+            QVERIFY2(QFile::exists(song + "Test Duet (Clarinet in B♭, click) - " + tempo + "%.mp3"), tempo);
+        const QString kept = m_music.filePath("Play Along/Test Duet/Test Duet (Clarinet in B♭, click) - 075%.mp3");
+        QFile rendered(kept);
+        QVERIFY(rendered.open(QIODevice::ReadOnly));
+        // The fake MuseScore writes down the parts it was given.
+        QVERIFY(rendered.readAll().contains("<part-name>Click"));
+        QTest::keyClick(window, Qt::Key_M);
+        QVERIFY(!backend.click());
 
         // The folder popup lists the phone's folders.
         auto *popup = window->findChild<QObject *>("folderPopup");

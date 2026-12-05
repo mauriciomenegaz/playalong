@@ -7,6 +7,8 @@
 #include <QTemporaryDir>
 #include <memory>
 
+#include "scorexml.h"
+
 class Phones;
 class QProcess;
 
@@ -21,6 +23,7 @@ public:
         QString museScore;
         QByteArray xml;       // the score as uncompressed MusicXML
         QStringList keep;     // part ids
+        ScoreXml::Extras extras;
         QString suffix;       // the parts, for the file name; empty for all
         QList<int> tempos;    // percentages
         QString baseName;

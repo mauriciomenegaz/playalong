@@ -26,6 +26,8 @@ const QString usage = QStringLiteral(
     "Options for render:\n"
     "  --parts A,B      Parts to keep, by name or id (default: all)\n"
     "  --tempos 50,60   Percentages of the score's tempo (default: 50,60,70,80,90,100)\n"
+    "  --count-in       Start with a bar of clicks\n"
+    "  --click          Add a click on every beat (dotted quarters in 6/8)\n"
     "  --name NAME      Song folder and file names (default: the score's title)\n"
     "  --out DIR        Folder on this computer (default: ~/Music/Play Along/NAME)\n"
     "  --phone URI      Also copy into NAME inside this gio location, e.g.\n"
@@ -102,6 +104,9 @@ int parts(QStringList arguments) {
 
 int render(QStringList arguments) {
     const bool json = arguments.removeAll("--json") > 0;
+    ScoreXml::Extras extras;
+    extras.countIn = arguments.removeAll("--count-in") > 0;
+    extras.click = arguments.removeAll("--click") > 0;
     const QString wanted = option(&arguments, "--parts");
     const QString temposText = option(&arguments, "--tempos", Backend::defaultTempos());
     QString outFolder = option(&arguments, "--out");
@@ -156,7 +161,8 @@ int render(QStringList arguments) {
     job.museScore = museScore;
     job.xml = xml;
     job.keep = keep;
-    job.suffix = keep.size() == info.parts.size() ? QString() : names.join(", ");
+    job.extras = extras;
+    job.suffix = Backend::fileSuffix(keep.size() == info.parts.size() ? QStringList() : names, extras.click);
     job.tempos = tempos;
     job.baseName = name;
     job.pcFolder = QFileInfo(outFolder).absoluteFilePath();

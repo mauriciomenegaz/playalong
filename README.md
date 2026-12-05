@@ -24,6 +24,10 @@ work up to tempo while the phone plays the other part.
 1. **Open score** (`O`): `.mscz`, `.mscx`, `.musicxml`, `.mxl` or `.xml`.
 2. Untick the parts you'll play yourself (`1`–`9`).
 3. Edit the tempos if you want others (`T`): percentages, separated by commas.
+   **Count-in bar** (`C`, on to begin with) starts each MP3 with one bar of
+   clicks; **Click on every beat** (`M`) keeps a wood block going through the
+   whole piece, higher on each bar's first beat. 6/8, 9/8 and 12/8 click on
+   the dotted quarter.
 4. The phone's `Music` folder is the default; **Choose folder** (`F`) picks
    another. Each song gets its own folder inside it, named after the score's
    title (`N` to rename it).
@@ -31,14 +35,17 @@ work up to tempo while the phone plays the other part.
 
 Files are named `<song> - 050%.mp3`, zero-padded so they sort by tempo. When
 only some parts are in, their names are in the file name too
-(`<song> (Clarinet in B♭) - 050%.mp3`), so a second mix doesn't overwrite the
-first. A copy of every MP3 stays in `~/Music/Play Along/<song>/`.
+(`<song> (Clarinet in B♭) - 050%.mp3`), and so is the click
+(`<song> (Clarinet in B♭, click) - 050%.mp3`), so a second mix doesn't
+overwrite the first. A copy of every MP3 stays in `~/Music/Play Along/<song>/`.
 
 | Key | Action |
 | --- | --- |
 | `O` | Open a score |
 | `1`–`9` | Put a part in or out of the MP3 |
 | `T` | Edit the tempos |
+| `C` | Start with a bar of clicks, or not |
+| `M` | Click on every beat, or not |
 | `F` | Choose the folder on the phone |
 | `N` | Name the song's folder |
 | `Space` | Create the MP3s, or stop |
@@ -53,7 +60,7 @@ a new folder, `U` uses the current one, `Escape` cancels.
 ```bash
 playalong parts score.mscz --json
 playalong render score.mscz --parts "Clarinet in Bb" --tempos 50,75,100 \
-  --phone "mtp://<phone>/<storage>/Music/" --json
+  --count-in --click --phone "mtp://<phone>/<storage>/Music/" --json
 ```
 
 `playalong --help` lists every option. `gio mount -li` shows a connected
@@ -64,7 +71,10 @@ phone's `mtp://` address.
 MuseScore converts the score to MusicXML. For each tempo, Play Along removes
 the parts you left out, multiplies every tempo marking (`<sound tempo>` and the
 metronome mark) by the percentage, and has MuseScore render that to MP3, so a
-slow version is played slowly rather than stretched. gio copies the files over
+slow version is played slowly rather than stretched. MuseScore can't add a
+count-in or a metronome to an export, so the clicks are a wood block part
+added to the score, bar for bar with the music, and the count-in is an extra
+bar in front of every part. gio copies the files over
 MTP, which has no write-then-rename, so files are saved whole on the PC first.
 
 ## Build

@@ -27,6 +27,9 @@ class Backend : public QObject {
     Q_PROPERTY(QString temposText READ temposText NOTIFY temposChanged)
     Q_PROPERTY(QVariantList tempos READ tempos NOTIFY temposChanged)
     Q_PROPERTY(bool temposValid READ temposValid NOTIFY temposChanged)
+    // A bar of clicks before the music, and a click on every beat.
+    Q_PROPERTY(bool countIn READ countIn WRITE setCountIn NOTIFY extrasChanged)
+    Q_PROPERTY(bool click READ click WRITE setClick NOTIFY extrasChanged)
 
     Q_PROPERTY(QVariantList phones READ phones NOTIFY phonesChanged)
     Q_PROPERTY(QString phoneFolder READ phoneFolder NOTIFY phoneFolderChanged)
@@ -73,6 +76,13 @@ public:
     QString temposText() const { return m_temposText; }
     QVariantList tempos() const;
     bool temposValid() const { return !m_tempos.isEmpty(); }
+    bool countIn() const { return m_extras.countIn; }
+    bool click() const { return m_extras.click; }
+    void setCountIn(bool on);
+    void setClick(bool on);
+    // The file names' note of what is in them: the parts when not all, and
+    // the click. The count-in only adds a bar, so it isn't named.
+    static QString fileSuffix(const QStringList &parts, bool click);
     QVariantList phones() const;
     QString phoneFolder() const { return m_phoneFolder; }
     QString phoneFolderLabel() const;
@@ -111,6 +121,7 @@ signals:
     void loadingChanged();
     void partsChanged();
     void temposChanged();
+    void extrasChanged();
     void phonesChanged();
     void phoneFolderChanged();
     void songFolderChanged();
@@ -141,6 +152,7 @@ private:
 
     QString m_temposText;
     QList<int> m_tempos;
+    ScoreXml::Extras m_extras;
     QString m_phoneFolder;
     QString m_songFolder;
     bool m_findingDefault = false;

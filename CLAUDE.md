@@ -10,7 +10,9 @@ from slow to full tempo.
 ## Where things are
 
 - `src/scorexml.*`: pure MusicXML read and rewrite (drop parts, scale every
-  `<sound tempo>` and `<per-minute>`, insert a tempo when there is none).
+  `<sound tempo>` and `<per-minute>`, insert a tempo when there is none, move
+  tempo marks out of parts that are dropped, add the click part and the
+  count-in bar).
 - `src/scoreloader.*`: `.musicxml`/`.xml` read directly; `.mscz`, `.mscx`,
   `.mxl` converted to MusicXML by MuseScore first.
 - `src/exporter.*`: per tempo, rewrite, render with MuseScore, save on the PC
@@ -28,6 +30,17 @@ from slow to full tempo.
   works headless with `QT_QPA_PLATFORM=offscreen`: `<appimage> -o out.mp3 in`.
   It has no option to mute parts or change tempo, hence the MusicXML rewrite.
 - A score with no tempo plays at 120 in MuseScore.
+- MuseScore's export has no count-in or metronome. An added unpitched part
+  with `midi-unpitched` 77/78 on channel 10 (GM high and low wood block,
+  1-based in MusicXML) plays fine; it needs a `f` dynamic in its first bar to
+  be heard over a duet, and that dynamic must sit in the count-in bar, or the
+  count-in clicks come out at the default, much quieter.
+- The serenade's tempo marks are only in the clarinet part, so dropping the
+  clarinet used to drop the tempo (played at 120). Tempo marks of dropped
+  parts are now copied into the first kept part.
+- Check timing changes on a real render: at 50% the serenade (3/4, 66 BPM)
+  clicks every 1.82 s and the count-in adds one bar, 5.45 s. Two MuseScore
+  AppImage renders at once fail silently; run them one after another.
 - Going .mscz → MusicXML → MP3 gives the same length as .mscz → MP3 on the
   user's scores, so the round trip loses nothing that matters for playback.
 - The phone (motorola edge 50 neo) appears as an MTP volume in `gio mount -li`;

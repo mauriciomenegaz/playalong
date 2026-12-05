@@ -73,7 +73,7 @@ void Exporter::next() {
 
     const int tempo = m_job.tempos[m_index];
     QString error;
-    const QByteArray xml = ScoreXml::rewrite(m_job.xml, m_job.keep, tempo / 100.0, &error);
+    const QByteArray xml = ScoreXml::rewrite(m_job.xml, m_job.keep, tempo / 100.0, &error, m_job.extras);
     if (xml.isEmpty()) {
         fail(error);
         return;

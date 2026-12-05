@@ -19,6 +19,8 @@ Backend::Backend(FilePicker *picker, const QString &museScore, const QString &gi
     QSettings settings;
     m_temposText = settings.value("tempos", defaultTempos()).toString();
     m_tempos = parseTempos(m_temposText);
+    m_extras.countIn = settings.value("countIn", true).toBool();
+    m_extras.click = settings.value("click", false).toBool();
     m_phoneFolder = settings.value("phoneFolder").toString();
 
     if (m_picker) {
@@ -337,16 +339,40 @@ void Backend::useBrowsedFolder() {
     emit canStartChanged();
 }
 
+void Backend::setCountIn(bool on) {
+    if (on == m_extras.countIn)
+        return;
+    m_extras.countIn = on;
+    QSettings().setValue("countIn", on);
+    emit extrasChanged();
+}
+
+void Backend::setClick(bool on) {
+    if (on == m_extras.click)
+        return;
+    m_extras.click = on;
+    QSettings().setValue("click", on);
+    emit extrasChanged();
+}
+
+QString Backend::fileSuffix(const QStringList &parts, bool click) {
+    // "click" stays English, so the same choice always makes the same file
+    // names, whatever language the app is in.
+    QStringList pieces = parts;
+    if (click)
+        pieces << QStringLiteral("click");
+    return pieces.join(QStringLiteral(", "));
+}
+
 QString Backend::partsSuffix() const {
     // All parts need no mention; otherwise the file names say which, so a
     // run with other parts makes other files.
-    if (!m_selected.contains(false))
-        return QString();
     QStringList names;
-    for (int i = 0; i < m_info.parts.size(); ++i)
-        if (m_selected[i])
-            names << m_info.parts[i].name;
-    return names.join(QStringLiteral(", "));
+    if (m_selected.contains(false))
+        for (int i = 0; i < m_info.parts.size(); ++i)
+            if (m_selected[i])
+                names << m_info.parts[i].name;
+    return fileSuffix(names, m_extras.click);
 }
 
 void Backend::start() {
@@ -358,6 +384,7 @@ void Backend::start() {
     for (int i = 0; i < m_info.parts.size(); ++i)
         if (m_selected[i])
             job.keep << m_info.parts[i].id;
+    job.extras = m_extras;
     job.suffix = partsSuffix();
     job.tempos = m_tempos;
     job.baseName = m_songFolder;

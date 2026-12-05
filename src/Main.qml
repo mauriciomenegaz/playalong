@@ -42,6 +42,8 @@ ApplicationWindow {
     Shortcut { sequence: "F"; enabled: !win.typing && !win.dialogOpen && !backend.running && backend.gioFound; onActivated: folderPopup.open() }
     Shortcut { sequence: "T"; enabled: !win.typing && !win.dialogOpen && !backend.running; onActivated: tempoField.forceActiveFocus() }
     Shortcut { sequence: "N"; enabled: !win.typing && !win.dialogOpen && !backend.running && songField.visible; onActivated: songField.forceActiveFocus() }
+    Shortcut { sequence: "C"; enabled: !win.typing && !win.dialogOpen && !backend.running; onActivated: backend.countIn = !backend.countIn }
+    Shortcut { sequence: "M"; enabled: !win.typing && !win.dialogOpen && !backend.running; onActivated: backend.click = !backend.click }
     Shortcut { sequence: "Space"; enabled: !win.typing && !win.dialogOpen; onActivated: backend.running ? backend.cancel() : backend.start() }
     Shortcut { sequence: "1"; enabled: !win.typing && !win.dialogOpen; onActivated: backend.togglePart(0) }
     Shortcut { sequence: "2"; enabled: !win.typing && !win.dialogOpen; onActivated: backend.togglePart(1) }
@@ -176,6 +178,27 @@ ApplicationWindow {
                     text: !backend.temposValid ? qsTr("Write percentages from 10 to 200, separated by commas.")
                         : backend.scorePath === "" ? qsTr("%Ln MP3s, one per tempo.", "", backend.tempos.length)
                         : qsTr("%Ln MP3s, at %1 BPM.", "", backend.tempos.length).arg(win.bpmList())
+                }
+                // Clicks, as a part of their own that MuseScore plays along.
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 16
+                    CheckBox {
+                        objectName: "countIn"
+                        text: qsTr("Count-in bar")
+                        checked: backend.countIn
+                        enabled: !backend.running
+                        focusPolicy: Qt.NoFocus
+                        onToggled: backend.countIn = checked
+                    }
+                    CheckBox {
+                        objectName: "click"
+                        text: qsTr("Click on every beat")
+                        checked: backend.click
+                        enabled: !backend.running
+                        focusPolicy: Qt.NoFocus
+                        onToggled: backend.click = checked
+                    }
                 }
             }
 
@@ -362,6 +385,8 @@ ApplicationWindow {
                     { keys: "O", action: qsTr("Open a score") },
                     { keys: "1–9", action: qsTr("Put a part in or out of the MP3") },
                     { keys: "T", action: qsTr("Edit the tempos") },
+                    { keys: "C", action: qsTr("Start with a bar of clicks, or not") },
+                    { keys: "M", action: qsTr("Click on every beat, or not") },
                     { keys: "F", action: qsTr("Choose the folder on the phone") },
                     { keys: "N", action: qsTr("Name the song's folder") },
                     { keys: "Space", action: qsTr("Create the MP3s, or stop") },
