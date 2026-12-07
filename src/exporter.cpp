@@ -17,11 +17,15 @@ QString Exporter::safeName(const QString &name) {
     return QString(name).replace(unsafe, QStringLiteral("-")).simplified();
 }
 
-QString Exporter::fileName(const QString &baseName, const QString &suffix, int tempo) {
-    QString name = baseName;
+int Exporter::bpm(double scoreTempo, int percent) {
+    return qRound(scoreTempo * percent / 100.0);
+}
+
+QString Exporter::fileName(const QString &suffix, int bpm) {
+    QString name = QStringLiteral("%1 BPM").arg(bpm, 3, 10, QChar('0'));
     if (!suffix.isEmpty())
         name += QStringLiteral(" (%1)").arg(suffix);
-    name += QStringLiteral(" - %1%.mp3").arg(tempo, 3, 10, QChar('0'));
+    name += QStringLiteral(".mp3");
     return safeName(name);
 }
 
@@ -102,7 +106,7 @@ void Exporter::next() {
         }
 
         // Saved whole or not at all, so an MP3 cut short never replaces a good one.
-        const QString kept = QDir(m_job.pcFolder).filePath(fileName(m_job.baseName, m_job.suffix, tempo));
+        const QString kept = QDir(m_job.pcFolder).filePath(fileName(m_job.suffix, bpm(m_job.scoreTempo, tempo)));
         QSaveFile save(kept);
         save.setDirectWriteFallback(false);
         if (!save.open(QIODevice::WriteOnly) || save.write(mp3.readAll()) != mp3.size() || !save.commit()) {

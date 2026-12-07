@@ -26,7 +26,7 @@ public:
         ScoreXml::Extras extras;
         QString suffix;       // the parts, for the file name; empty for all
         QList<int> tempos;    // percentages
-        QString baseName;
+        double scoreTempo = ScoreXml::defaultTempo; // the score's first tempo, for the file names
         QString pcFolder;     // where the MP3s are kept on the PC
         QString phoneFolder;  // a gio location, made if missing; empty keeps them on the PC only
     };
@@ -40,9 +40,14 @@ public:
     void start(const Job &job);
     void cancel();
 
-    // "o-tannenbaum (Clarinet) - 050%.mp3": zero-padded so the files sort by
-    // tempo, and without the characters Android's storage refuses.
-    static QString fileName(const QString &baseName, const QString &suffix, int tempo);
+    // The beats per minute a score starting at scoreTempo plays at, at
+    // percent of its tempo: the number to set a metronome to.
+    static int bpm(double scoreTempo, int percent);
+    // "066 BPM (Clarinet).mp3": no song name, since each song has its own
+    // folder and a phone's file list is narrow; the tempo first and
+    // zero-padded so the files sort by it, and without the characters
+    // Android's storage refuses.
+    static QString fileName(const QString &suffix, int bpm);
     // A file or folder name Android's storage takes.
     static QString safeName(const QString &name);
 

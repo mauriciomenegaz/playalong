@@ -476,8 +476,13 @@ private slots:
     }
 
     void fileNamesSortAndSuitAndroid() {
-        QCOMPARE(Exporter::fileName("O Tannenbaum", QString(), 50), QString("O Tannenbaum - 050%.mp3"));
-        QCOMPARE(Exporter::fileName("O Tannenbaum", "Clarinet in B♭", 100), QString("O Tannenbaum (Clarinet in B♭) - 100%.mp3"));
+        QCOMPARE(Exporter::fileName(QString(), 33), QString("033 BPM.mp3"));
+        QCOMPARE(Exporter::fileName("Clarinet in B♭", 132), QString("132 BPM (Clarinet in B♭).mp3"));
+        QCOMPARE(Exporter::fileName("A/B", 66), QString("066 BPM (A-B).mp3"));
+        // Named by the metronome setting: the serenade starts at 66.
+        QCOMPARE(Exporter::bpm(66, 50), 33);
+        QCOMPARE(Exporter::bpm(66, 75), 50);
+        QCOMPARE(Exporter::bpm(66, 100), 66);
         QCOMPARE(Exporter::safeName("Duet: \"A/B\"?"), QString("Duet- -A-B--"));
         QCOMPARE(Backend::songLocation("mtp://p/S/Music", "Song"), QString("mtp://p/S/Music/Song/"));
         QCOMPARE(Backend::songLocation("mtp://p/S/Music/", "Song"), QString("mtp://p/S/Music/Song/"));
@@ -509,19 +514,19 @@ private slots:
         job.keep = {"P1"};
         job.suffix = "Clarinet";
         job.tempos = {50, 100};
-        job.baseName = "Duet";
+        job.scoreTempo = 100;
         job.pcFolder = dir.filePath("pc/Duet");
         job.phoneFolder = "mtp://phone_1/Internal storage/Music/Duet/";
         exporter.start(job);
         QTRY_COMPARE_WITH_TIMEOUT(result, QString(), 10000);
 
-        const QString slow = readAll(dir.filePath("pc/Duet/Duet (Clarinet) - 050%.mp3"));
+        const QString slow = readAll(dir.filePath("pc/Duet/050 BPM (Clarinet).mp3"));
         QVERIFY2(slow.contains("tempo=\"50\"") && slow.contains("tempo=\"45\""), qPrintable(slow));
         QVERIFY(!slow.contains("Piano"));
-        QVERIFY(readAll(dir.filePath("pc/Duet/Duet (Clarinet) - 100%.mp3")).contains("tempo=\"100\""));
+        QVERIFY(readAll(dir.filePath("pc/Duet/100 BPM (Clarinet).mp3")).contains("tempo=\"100\""));
         // The song's folder was made on the phone, and both files went in.
-        QCOMPARE(readAll(dir.filePath("phone/Internal storage/Music/Duet/Duet (Clarinet) - 050%.mp3")), slow);
-        QVERIFY(QFile::exists(dir.filePath("phone/Internal storage/Music/Duet/Duet (Clarinet) - 100%.mp3")));
+        QCOMPARE(readAll(dir.filePath("phone/Internal storage/Music/Duet/050 BPM (Clarinet).mp3")), slow);
+        QVERIFY(QFile::exists(dir.filePath("phone/Internal storage/Music/Duet/100 BPM (Clarinet).mp3")));
         QVERIFY(states.contains(qMakePair(0, Exporter::Rendering)));
         QVERIFY(states.contains(qMakePair(0, Exporter::Copying)));
         QCOMPARE(states.last(), qMakePair(1, Exporter::Done));
@@ -548,8 +553,7 @@ private slots:
             job.xml = duet;
             job.keep = {"P1"};
             job.tempos = {50};
-            job.baseName = "Duet";
-            job.pcFolder = dir.filePath("pc");
+                job.pcFolder = dir.filePath("pc");
             exporter.start(job);
             QTest::qWait(200);
             QVERIFY(exporter.running());
@@ -570,7 +574,6 @@ private slots:
         job.xml = duet;
         job.keep = {"P1"};
         job.tempos = {50};
-        job.baseName = "Duet";
         job.pcFolder = dir.filePath("pc");
         exporter.start(job);
         QTRY_VERIFY(result != "unfinished");
@@ -848,8 +851,8 @@ private slots:
         QCOMPARE(backend.message(), QString("3 MP3s copied to Test Phone › Internal storage › Music › Test Duet."));
         const QString song = dir.filePath("phone/Internal storage/Music/Test Duet/");
         for (const char *tempo : {"050", "075", "100"})
-            QVERIFY2(QFile::exists(song + "Test Duet (Clarinet in B♭, click) - " + tempo + "%.mp3"), tempo);
-        const QString kept = m_music.filePath("Play Along/Test Duet/Test Duet (Clarinet in B♭, click) - 075%.mp3");
+            QVERIFY2(QFile::exists(song + tempo + " BPM (Clarinet in B♭, click).mp3"), tempo);
+        const QString kept = m_music.filePath("Play Along/Test Duet/075 BPM (Clarinet in B♭, click).mp3");
         QFile rendered(kept);
         QVERIFY(rendered.open(QIODevice::ReadOnly));
         // The fake MuseScore writes down the parts it was given.

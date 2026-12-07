@@ -33,11 +33,13 @@ work up to tempo while the phone plays the other part.
    title (`N` to rename it).
 5. **Create MP3s** (`Space`).
 
-Files are named `<song> - 050%.mp3`, zero-padded so they sort by tempo. When
-only some parts are in, their names are in the file name too
-(`<song> (Clarinet in B♭) - 050%.mp3`), and so is the click
-(`<song> (Clarinet in B♭, click) - 050%.mp3`), so a second mix doesn't
-overwrite the first. A copy of every MP3 stays in `~/Music/Play Along/<song>/`.
+Files are named after the beats per minute they start at, `066 BPM.mp3`, so
+practising with a metronome instead you know what to set it to; the number is
+zero-padded so they sort by tempo. The song's name is left out, since the song
+has its own folder and a phone's file list is narrow. When only some parts are
+in, their names are in the file name too (`066 BPM (Clarinet in B♭).mp3`), and
+so is the click (`066 BPM (Clarinet in B♭, click).mp3`), so a second mix
+doesn't overwrite the first. A copy of every MP3 stays in `~/Music/Play Along/<song>/`.
 
 | Key | Action |
 | --- | --- |

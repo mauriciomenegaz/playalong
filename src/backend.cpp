@@ -387,15 +387,15 @@ void Backend::start() {
     job.extras = m_extras;
     job.suffix = partsSuffix();
     job.tempos = m_tempos;
-    job.baseName = m_songFolder;
+    job.scoreTempo = scoreTempo();
     job.pcFolder = pcFolder();
     job.phoneFolder = songLocation(m_phoneFolder, m_songFolder);
 
     m_steps.clear();
     for (int tempo : m_tempos)
         m_steps << QVariantMap{{"tempo", tempo},
-                               {"bpm", qRound(scoreTempo() * tempo / 100.0)},
-                               {"file", Exporter::fileName(job.baseName, job.suffix, tempo)},
+                               {"bpm", Exporter::bpm(job.scoreTempo, tempo)},
+                               {"file", Exporter::fileName(job.suffix, Exporter::bpm(job.scoreTempo, tempo))},
                                {"state", int(Exporter::Waiting)}};
     emit stepsChanged();
     setMessage(QString(), false);

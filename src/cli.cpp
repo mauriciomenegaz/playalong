@@ -164,7 +164,7 @@ int render(QStringList arguments) {
     job.extras = extras;
     job.suffix = Backend::fileSuffix(keep.size() == info.parts.size() ? QStringList() : names, extras.click);
     job.tempos = tempos;
-    job.baseName = name;
+    job.scoreTempo = info.tempo > 0 ? info.tempo : ScoreXml::defaultTempo;
     job.pcFolder = QFileInfo(outFolder).absoluteFilePath();
     job.phoneFolder = phone.isEmpty() ? QString() : Backend::songLocation(phone, name);
 
@@ -173,7 +173,7 @@ int render(QStringList arguments) {
     QString result;
     QObject::connect(&exporter, &Exporter::stepChanged, &loop, [&](int index, Exporter::State state) {
         if (!json && state == Exporter::Done)
-            err() << Exporter::fileName(job.baseName, job.suffix, tempos[index]) << Qt::endl;
+            err() << Exporter::fileName(job.suffix, Exporter::bpm(job.scoreTempo, tempos[index])) << Qt::endl;
     });
     QObject::connect(&exporter, &Exporter::finished, &loop, [&](const QString &message) {
         result = message;
@@ -187,7 +187,7 @@ int render(QStringList arguments) {
 
     QJsonArray files;
     for (int tempo : tempos)
-        files << QFileInfo(job.pcFolder + '/' + Exporter::fileName(job.baseName, job.suffix, tempo)).absoluteFilePath();
+        files << QFileInfo(job.pcFolder + '/' + Exporter::fileName(job.suffix, Exporter::bpm(job.scoreTempo, tempo))).absoluteFilePath();
     if (json)
         out() << QJsonDocument(QJsonObject{{"folder", job.pcFolder}, {"phone", job.phoneFolder}, {"files", files}}).toJson();
     else
